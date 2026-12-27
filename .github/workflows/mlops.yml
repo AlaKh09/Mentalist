@@ -1,0 +1,59 @@
+name: Mentalist MLOps
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 2 * * 1'
+permissions:
+  contents: read
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: python pipeline.py --check
+  continuous-training:
+    needs: ci
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - name: Train, evaluate and run acceptance tests
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: python pipeline.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trained-deployment
+          path: deployment/
+          if-no-files-found: error
+  continuous-delivery:
+    needs: continuous-training
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: trained-deployment
+          path: deployment
+      - run: docker build -t mentalist:${{ github.sha }} deployment
+      - name: API smoke test
+        run: |
+          docker run -d --name mentalist -p 127.0.0.1:8000:8000 mentalist:${{ github.sha }}
+          trap 'docker logs mentalist; docker rm -f mentalist' EXIT
+          curl --retry 20 --retry-connrefused --retry-delay 3 --fail http://localhost:8000/health
+      - run: docker save mentalist:${{ github.sha }} | gzip > mentalist-image.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: validated-docker-image
+          path: mentalist-image.tar.gz

@@ -1,103 +1,15 @@
-# 🧠 Mentalist
+# The Mentalist — Automated MLOps
 
-## 📊 Collaborative Data Science and Machine Learning Project
+Existing AML algorithms are preserved. The notebook is adapted for unattended execution and patient input logging is disabled. No clinical use or public deployment is intended.
 
-**Mentalist** is a collaborative **Data Science and Machine Learning** project.  
-The main objective is to provide a shared workspace where team members can develop, organize, document, and share their data analysis and machine learning work.
+## GitHub Actions
+1. Create a private repository and upload all files, including `.github/workflows/mlops.yml`.
+2. In Settings → Secrets and variables → Actions, configure `KAGGLE_USERNAME` and `KAGGLE_KEY` if needed for the original dataset downloader.
+3. Open Actions → Mentalist MLOps → Run workflow. CI runs on pushes and pull requests; full training runs manually and Mondays at 02:00 UTC (03:00 Tunisia).
+4. After successful training and acceptance tests, the delivery job builds Docker and checks the API health endpoint. Download the validated Docker image artifact. No public deployment is performed.
 
-## 🎯 Objectives
+## Local execution
+Use Python 3.11. `pip install -r requirements.txt`, then `python pipeline.py --check` or `python pipeline.py` for full training. Set DATASET_DIR to an existing dataset folder if desired. The notebook downloader otherwise retrieves the original datasets. Keep datasets and executed notebooks local; they may contain sensitive records.
 
-The main objectives of the project are:
-
-- 🔍 Data understanding and exploration
-- 🧹 Data cleaning and preprocessing
-- 📊 Exploratory Data Analysis (EDA)
-- 📈 Data visualization
-- ⚙️ Feature engineering
-- 🤖 Machine Learning model development
-- 📏 Model evaluation and comparison
-- 📓 Sharing Jupyter and Google Colab notebooks
-- 👥 Team collaboration and version control
-
-## 📁 Project Structure
-
-```text
-Mentalist/
-│
-├── 📓 notebooks/
-│   └── Jupyter and Google Colab notebooks
-│
-├── 📂 data/
-│   └── Project datasets
-│
-├── 🐍 src/
-│   └── Python source code
-│
-├── 📊 reports/
-│   └── Reports, results, and generated figures
-│
-└── 📄 README.md
-    └── Project documentation
-```
-
-### 📓 `notebooks/`
-
-Contains the Jupyter and Google Colab notebooks used throughout the project, including data understanding, preprocessing, EDA, modeling, and evaluation.
-
-### 📂 `data/`
-
-Contains the datasets used for the project.
-
-### 🐍 `src/`
-
-Contains reusable Python scripts and functions used for data processing and machine learning.
-
-### 📊 `reports/`
-
-Contains project reports, generated results, visualizations, and figures.
-
-## 👥 Team
-
-This repository is used by the project team to collaborate, share notebooks, track changes, and maintain the different stages of the Data Science workflow.
-
-Each team member can contribute by creating or updating notebooks, adding Python code, documenting experiments, and committing their work to the repository.
-
-## 🔄 Data Science Workflow
-
-```text
-Data Collection
-      ↓
-Data Understanding
-      ↓
-Data Cleaning & Preprocessing
-      ↓
-Exploratory Data Analysis
-      ↓
-Feature Engineering
-      ↓
-Machine Learning
-      ↓
-Model Evaluation
-      ↓
-Results & Reports
-```
-
-## 🛠️ Technologies
-
-- Python 🐍
-- Jupyter Notebook
-- Google Colab
-- Pandas
-- NumPy
-- Matplotlib
-- Seaborn
-- Scikit-learn
-- Git & GitHub
-
----
-
-### 📌 Project
-
-**Project Name:** Mentalist  
-**Domain:** Data Science & Machine Learning  
-**Repository:** Collaborative Team Workspace
+## Limitations
+CI checks syntax and notebook structure, not model quality. Full training requires all 17 datasets and may exceed hosted runner time limits. Dependencies are proposed pins, not a verified environment. Existing scientific comparisons and model selection methodology are unchanged. No automatic clinical promotion or external deployment is configured. The weekly schedule is a chosen default. The original monitoring script requires logs, which are disabled for privacy.
