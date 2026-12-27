@@ -51,7 +51,7 @@ jobs:
         run: |
           docker run -d --name mentalist -p 127.0.0.1:8000:8000 mentalist:${{ github.sha }}
           trap 'docker logs mentalist; docker rm -f mentalist' EXIT
-          curl --retry 20 --retry-connrefused --retry-delay 3 --fail http://localhost:8000/health
+          curl --retry 20 --retry-all-errors --retry-delay 3 --fail http://localhost:8000/health
       - run: docker save mentalist:${{ github.sha }} | gzip > mentalist-image.tar.gz
       - uses: actions/upload-artifact@v4
         with:
